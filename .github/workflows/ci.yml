@@ -61,7 +61,7 @@ jobs:
 
       - name: SonarQube Authentication
         if: github.ref == 'refs/heads/main'
-        uses: SonarSource/sonarqube-auth-action@v1.2
+        uses: SonarSource/sonarqube-auth-action@eec479f2b96490786db28638d7022a0df2a538f8
         id: auth
 
       - name: SonarQube Scan
