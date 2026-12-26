@@ -1,0 +1,8 @@
+{
+    "number_of_reviews": 4,
+    "total_inference_seconds": 0.001098,
+    "average_inference_ms": 0.2746,
+    "process_memory_before_mb": 120.5,
+    "process_memory_after_mb": 120.5,
+    "process_memory_change_mb": 0.0
+}
