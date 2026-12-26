@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime
 import json
 import joblib
+import anyio
 
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -67,8 +68,8 @@ async def load_model():
 
     model = joblib.load(MODEL_PATH)
 
-    with open(METADATA_PATH, "r", encoding="utf-8") as file:
-        metadata = json.load(file)
+    metadata_content = await anyio.Path(METADATA_PATH).read_text(encoding="utf-8")
+    metadata = json.loads(metadata_content)
 
     print("Sentiment model loaded successfully!")
     print(f"Model version: {metadata['model_version']}")
