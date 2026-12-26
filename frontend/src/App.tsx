@@ -30,7 +30,7 @@ function App() {
     setHistoryError('')
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/history')
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'}/history`)
 
       if (!response.ok) {
         throw new Error('Unable to load prediction history.')
@@ -58,7 +58,7 @@ function App() {
     setResult(null)
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/predict', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'}/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: review }),
