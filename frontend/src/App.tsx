@@ -49,7 +49,7 @@ function App() {
 
   // Load history when the dashboard opens
   useEffect(() => {
-    fetchHistory()
+    void fetchHistory()
   }, [])
 
   async function analyzeReview() {
