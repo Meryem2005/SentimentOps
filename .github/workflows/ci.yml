@@ -52,6 +52,7 @@ jobs:
           path: coverage.xml
 
       - name: Cache SonarQube packages
+        if: github.ref == 'refs/heads/main'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ~/.sonar/cache
@@ -59,10 +60,12 @@ jobs:
           restore-keys: ${{ runner.os }}-sonar
 
       - name: SonarQube Authentication
+        if: github.ref == 'refs/heads/main'
         uses: SonarSource/sonarqube-auth-action@v1.2
         id: auth
 
       - name: SonarQube Scan
+        if: github.ref == 'refs/heads/main'
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
         with:
           args: >
