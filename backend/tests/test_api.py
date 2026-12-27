@@ -139,3 +139,96 @@ def test_history_is_empty_initially(client):
 
     assert response.status_code == 200
     assert response.json() == []
+
+def test_dashboard_statistics(client):
+    client.post(
+        "/predict",
+        json={"text": "This movie was absolutely wonderful!"}
+    )
+    client.post(
+        "/predict",
+        json={"text": "This movie was terrible and boring!"}
+    )
+
+    response = client.get("/stats")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total_predictions"] == 2
+    assert data["positive_predictions"] + data["negative_predictions"] == 2
+    assert 0 <= data["positive_percentage"] <= 100
+    assert 0 <= data["negative_percentage"] <= 100
+
+
+def test_history_pagination(client):
+    client.post(
+        "/predict",
+        json={"text": "This movie was excellent!"}
+    )
+    client.post(
+        "/predict",
+        json={"text": "This movie was awful!"}
+    )
+
+    response = client.get("/history?page=1&page_size=1")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data["items"]) == 1
+    assert data["total"] == 2
+    assert data["page"] == 1
+    assert data["page_size"] == 1
+    assert data["total_pages"] == 2
+
+
+def test_history_sentiment_filter(client):
+    client.post(
+        "/predict",
+        json={"text": "This movie was fantastic and wonderful!"}
+    )
+    client.post(
+        "/predict",
+        json={"text": "This movie was horrible and disappointing!"}
+    )
+
+    response = client.get("/history?sentiment=Positive")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total"] == 1
+    assert all(
+        item["sentiment"] == "Positive"
+        for item in data["items"]
+    )
+
+
+def test_csv_export(client):
+    client.post(
+        "/predict",
+        json={"text": "This movie was excellent and amazing!"}
+    )
+
+    response = client.get("/history/export")
+
+    assert response.status_code == 200
+    assert "text/csv" in response.headers["content-type"]
+    assert "Sentiment" in response.text
+    assert "Positive" in response.text
+
+
+def test_model_monitoring(client):
+    response = client.get("/monitoring")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["model"]["version"] == "1.0.0"
+    assert data["model"]["training_metrics"]["accuracy"] > 0
+    assert "average_inference_time_ms" in data["runtime"]
