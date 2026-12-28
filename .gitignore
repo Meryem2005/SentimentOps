@@ -39,3 +39,12 @@ Thumbs.db
 
 # Frontend test coverage
 frontend/coverage/
+
+# MLflow local tracking and artifacts
+ml/mlflow.db
+ml/mlflow.db-shm
+ml/mlflow.db-wal
+mlruns/
+
+# Local model candidates
+ml/candidates/

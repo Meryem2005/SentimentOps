@@ -1,0 +1,23 @@
+experiment_name: SentimentOps-IMDb
+
+model:
+  max_features: 30000
+  ngram_range:
+    - 1
+    - 2
+  stop_words: english
+  min_df: 2
+  max_iter: 1000
+  random_state: 42
+
+evaluation:
+  primary_metric: f1_score
+  minimum_f1_score: 0.88
+  minimum_accuracy: 0.88
+
+paths:
+  train: ml/data/processed/train.csv
+  test: ml/data/processed/test.csv
+  model: ml/artifacts/sentiment_model.joblib
+  metadata: ml/artifacts/metadata.json
+  metrics: ml/evaluation/metrics.json

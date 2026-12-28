@@ -1,0 +1,45 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python ml/training/prepare_dataset.py
+    deps:
+    - path: ml/data/raw/test.csv
+      hash: md5
+      md5: 90b9367c418d3ca633671eef1d0aff5f
+      size: 32565148
+    - path: ml/data/raw/train.csv
+      hash: md5
+      md5: 62acf68c544d136cc6675df497b6a01f
+      size: 33347168
+    - path: ml/training/prepare_dataset.py
+      hash: md5
+      md5: 3375f59f8e4f319b422e7aea3f6e2a0e
+      size: 1119
+    outs:
+    - path: ml/data/processed/test.csv
+      hash: md5
+      md5: c66f0e3f5de7f1b120fe843b4be8e856
+      size: 30730444
+    - path: ml/data/processed/train.csv
+      hash: md5
+      md5: 262eb4f56a280d9e2885f3115c47d98c
+      size: 31613150
+  train:
+    cmd: python ml/training/train_with_mlflow.py
+    deps:
+    - path: ml/config/training.yaml
+      hash: md5
+      md5: 90144c754b384af02a151c4aa94f6e76
+      size: 479
+    - path: ml/data/processed/test.csv
+      hash: md5
+      md5: c66f0e3f5de7f1b120fe843b4be8e856
+      size: 30730444
+    - path: ml/data/processed/train.csv
+      hash: md5
+      md5: 262eb4f56a280d9e2885f3115c47d98c
+      size: 31613150
+    - path: ml/training/train_with_mlflow.py
+      hash: md5
+      md5: d3ef665b35898da0b49ee919465b7b7b
+      size: 6088

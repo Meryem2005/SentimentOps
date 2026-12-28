@@ -1,0 +1,19 @@
+
+stages:
+  prepare:
+    cmd: python ml/training/prepare_dataset.py
+    deps:
+      - ml/data/raw/train.csv
+      - ml/data/raw/test.csv
+      - ml/training/prepare_dataset.py
+    outs:
+      - ml/data/processed/train.csv
+      - ml/data/processed/test.csv
+
+  train:
+    cmd: python ml/training/train_with_mlflow.py
+    deps:
+      - ml/data/processed/train.csv
+      - ml/data/processed/test.csv
+      - ml/training/train_with_mlflow.py
+      - ml/config/training.yaml
