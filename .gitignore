@@ -55,3 +55,7 @@ ml/candidates/
 
 # DVC local configuration
 .dvc/config.local
+
+# Local production backups
+ml/backups/
+ml/training/train_with_mlflow_backup.py
