@@ -48,3 +48,6 @@ mlruns/
 
 # Local model candidates
 ml/candidates/
+
+# DVC local configuration
+.dvc/config.local
