@@ -1,4 +1,3 @@
-
 import argparse
 import hashlib
 import json
@@ -33,6 +32,9 @@ METADATA_PATH = ROOT_DIR / "ml" / "artifacts" / "metadata.json"
 
 REGISTRY_MODEL_NAME = "SentimentOps-LogisticRegression"
 
+# Application version is independent from MLflow Registry version.
+APPLICATION_MODEL_VERSION = "1.0.0"
+
 
 # =====================================================
 # 2. HELPER FUNCTIONS
@@ -53,14 +55,12 @@ def load_config():
         return yaml.safe_load(file)
 
 
-
 # =====================================================
 # 3. PROMOTION
 # =====================================================
 
 def promote_model(version, confirm=False):
 
-    # Configure MLflow
     tracking_uri = f"sqlite:///{MLFLOW_DB.as_posix()}"
 
     mlflow.set_tracking_uri(tracking_uri)
@@ -91,7 +91,7 @@ def promote_model(version, confirm=False):
     run_id = registered_version.run_id
 
     print("Model:", REGISTRY_MODEL_NAME)
-    print("Version:", registered_version.version)
+    print("Registry version:", registered_version.version)
     print("Run ID:", run_id)
 
     # -------------------------------------------------
@@ -110,8 +110,6 @@ def promote_model(version, confirm=False):
             "Promotion refused: MLflow run is not marked PASSED."
         )
 
-    # Only promote the version currently assigned
-    # to the candidate alias.
     candidate_alias = client.get_model_version_by_alias(
         REGISTRY_MODEL_NAME,
         "candidate",
@@ -128,7 +126,6 @@ def promote_model(version, confirm=False):
     # -------------------------------------------------
 
     config = load_config()
-
     evaluation_config = config["evaluation"]
 
     metrics = run.data.metrics
@@ -160,9 +157,7 @@ def promote_model(version, confirm=False):
     # 3.4 Load candidate metadata
     # -------------------------------------------------
 
-    candidate_metadata_path = (
-        CANDIDATE_DIR / f"{run_id}.json"
-    )
+    candidate_metadata_path = CANDIDATE_DIR / f"{run_id}.json"
 
     if not candidate_metadata_path.exists():
         raise FileNotFoundError(
@@ -177,7 +172,6 @@ def promote_model(version, confirm=False):
             "Candidate metadata run ID does not match Registry version."
         )
 
-    # Recover sample counts from the original MLflow run parameters.
     candidate_metrics = candidate_metadata.get("metrics", {})
 
     for parameter in ("train_samples", "test_samples"):
@@ -192,9 +186,7 @@ def promote_model(version, confirm=False):
 
     print("\nLoading model from MLflow Registry...")
 
-    model_uri = (
-        f"models:/{REGISTRY_MODEL_NAME}/{version}"
-    )
+    model_uri = f"models:/{REGISTRY_MODEL_NAME}/{version}"
 
     candidate_model = mlflow.sklearn.load_model(model_uri)
 
@@ -203,7 +195,6 @@ def promote_model(version, confirm=False):
             "Loaded model does not expose a predict method."
         )
 
-    # Basic inference smoke test
     test_samples = [
         "This movie was excellent and very enjoyable.",
         "This movie was disappointing and boring.",
@@ -212,9 +203,7 @@ def promote_model(version, confirm=False):
     predictions = candidate_model.predict(test_samples)
 
     if len(predictions) != len(test_samples):
-        raise RuntimeError(
-            "Model smoke test failed."
-        )
+        raise RuntimeError("Model smoke test failed.")
 
     print("Model loaded successfully.")
     print("Smoke-test predictions:", predictions)
@@ -228,7 +217,7 @@ def promote_model(version, confirm=False):
             "model_name",
             "SentimentOps Logistic Regression",
         ),
-        "model_version": str(version),
+        "model_version": APPLICATION_MODEL_VERSION,
         "algorithm": candidate_metadata.get(
             "algorithm",
             "TF-IDF + Logistic Regression",
@@ -257,7 +246,8 @@ def promote_model(version, confirm=False):
         print("DRY RUN: PROMOTION NOT EXECUTED")
         print("====================================")
 
-        print("Candidate version:", version)
+        print("Application version:", APPLICATION_MODEL_VERSION)
+        print("Registry version:", version)
         print("Would replace:", MODEL_PATH)
         print("Would update:", METADATA_PATH)
         print("Would assign alias: production")
@@ -285,12 +275,9 @@ def promote_model(version, confirm=False):
     # 3.9 Prepare temporary files and backups
     # -------------------------------------------------
 
-    timestamp = datetime.now().strftime(
-        "%Y%m%d_%H%M%S_%f"
-    )
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
     backup_path = BACKUP_DIR / timestamp
-
     backup_path.mkdir(parents=True, exist_ok=False)
 
     temporary_model_path = MODEL_PATH.with_name(
@@ -316,12 +303,9 @@ def promote_model(version, confirm=False):
 
         print("Backup directory:", backup_path)
 
-        # Save the candidate to a temporary model file.
         joblib.dump(candidate_model, temporary_model_path)
 
-        # Verify that the serialized model can be loaded.
         verified_model = joblib.load(temporary_model_path)
-
         verified_predictions = verified_model.predict(test_samples)
 
         if len(verified_predictions) != len(test_samples):
@@ -368,7 +352,8 @@ def promote_model(version, confirm=False):
         print("PROMOTION SUCCESSFUL")
         print("====================================")
 
-        print("Production version:", version)
+        print("Application version:", APPLICATION_MODEL_VERSION)
+        print("Registry version:", version)
         print("Production alias: production")
         print("Model SHA-256:", production_metadata["sha256"])
         print("Backup:", backup_path)
