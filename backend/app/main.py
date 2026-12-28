@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from datetime import datetime
 from time import perf_counter
@@ -6,6 +7,8 @@ import csv
 import json
 import joblib
 import anyio
+import hashlib
+import yaml
 
 from fastapi import FastAPI, HTTPException, Depends, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -130,6 +133,79 @@ async def root():
         "application": "SentimentOps",
         "version": app.version,
         "status": "running"
+    }
+
+
+# =====================================================
+# MODEL CARD
+# =====================================================
+
+@app.get("/model-card", tags=["Machine Learning"])
+async def get_model_card():
+    if model is None or metadata is None:
+        raise HTTPException(
+            status_code=503,
+            detail="ML model is not available"
+        )
+
+    metrics = metadata.get("metrics", {})
+    
+    
+    training_config = {}
+
+    config_path = BASE_DIR / "ml" / "config" / "training.yaml"
+
+    if config_path.exists():
+        with open(config_path, "r", encoding="utf-8") as file:
+            config = yaml.safe_load(file) or {}
+            training_config = config.get("model", {})
+
+    # Load metadata for the currently DVC-tracked dataset version.
+    # This does not assert that this dataset version trained the production model.
+    dataset_metadata = {}
+    dataset_metadata_path = (
+        BASE_DIR / "ml" / "artifacts" / "dataset_metadata.json"
+    )
+
+    if dataset_metadata_path.exists():
+        with open(dataset_metadata_path, "r", encoding="utf-8") as file:
+            dataset_metadata = json.load(file)
+
+    # Calculate SHA-256 hash of the production model file
+    model_hash = hashlib.sha256(
+        MODEL_PATH.read_bytes()
+    ).hexdigest()
+
+    return {
+        "model": {
+            "name": metadata.get("model_name"),
+            "version": metadata.get("model_version"),
+            "algorithm": metadata.get("algorithm"),
+            "dataset": metadata.get("dataset"),
+            "created_at": metadata.get("created_at"),
+            "sha256": model_hash,
+            "status": "loaded"
+        },
+        "performance": {
+            "accuracy": metrics.get("accuracy"),
+            "precision": metrics.get("precision"),
+            "recall": metrics.get("recall"),
+            "f1_score": metrics.get("f1_score"),
+            "training_duration_seconds": metrics.get(
+                "training_duration_seconds"
+            ),
+            "train_samples": metrics.get("train_samples"),
+            "test_samples": metrics.get("test_samples")
+        },
+        "hyperparameters": {
+            "max_features": training_config.get("max_features"),
+            "ngram_range": training_config.get("ngram_range"),
+            "stop_words": training_config.get("stop_words"),
+            "min_df": training_config.get("min_df"),
+            "max_iter": training_config.get("max_iter"),
+            "random_state": training_config.get("random_state")
+        },
+        "dataset_provenance": dataset_metadata
     }
 
 

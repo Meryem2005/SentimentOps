@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir --default-timeout=300 --retries=10 -r requirement
 
 COPY backend/ ./backend/
 COPY ml/artifacts/ ./ml/artifacts/
+COPY ml/config/ ./ml/config/
 
 EXPOSE 8000
 

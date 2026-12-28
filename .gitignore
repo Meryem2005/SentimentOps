@@ -44,7 +44,11 @@ frontend/coverage/
 ml/mlflow.db
 ml/mlflow.db-shm
 ml/mlflow.db-wal
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
 mlruns/
+
 
 # Local model candidates
 ml/candidates/

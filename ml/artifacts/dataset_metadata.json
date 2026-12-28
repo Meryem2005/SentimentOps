@@ -1,0 +1,25 @@
+{
+    "dataset_name": "stanfordnlp/imdb",
+    "dataset_version": "current_dvc_tracked_version",
+    "description": "Prepared IMDb sentiment analysis dataset",
+    "splits": {
+        "train": {
+            "file": "ml/data/processed/train.csv",
+            "size_bytes": 31613150,
+            "md5": "262eb4f56a280d9e2885f3115c47d98c",
+            "sha256": "056b670b4f4561118c380359297d0009dd4d3507d1e6c46726caa4c746253b44"
+        },
+        "test": {
+            "file": "ml/data/processed/test.csv",
+            "size_bytes": 30730444,
+            "md5": "c66f0e3f5de7f1b120fe843b4be8e856",
+            "sha256": "7c78c25282455fa8d2d23541c3cbc5d43002575361bc4a2d1706de634fb49e8a"
+        }
+    },
+    "tracking": {
+        "tool": "DVC",
+        "lock_file": "dvc.lock",
+        "status": "current"
+    },
+    "production_model_provenance": "unverified"
+}
